@@ -24,6 +24,10 @@ traces.real.jsonl
 # Judge output. Written by judge.py. Do not commit it.
 judge_results.jsonl
 
+# Local tool-use calibration writes. Commit the .sample.* files, not these.
+tool_use_calibration.json
+tool_use_calibration.md
+
 # Key and secret files
 .env
 .env.*

@@ -98,6 +98,21 @@ A hand label shows that a near miss was actually answerable when it is `PARTIAL_
 
 `baseline.json` stores the score of one practice-model pass, and how many times each failure class showed up. The practice model is deterministic, so that file is the floor. `tests/test_golden.py` runs the practice model again. If the score drops, or a failure class happens more often, the test fails and names that class.
 
+## Tool-use failure classes
+
+A separate offline suite in [tool_use_suite.jsonl](tool_use_suite.jsonl) grades synthetic tool-calling trajectories. These names are not runbook answer labels. They describe tool-use mistakes.
+
+| Name | Plain meaning |
+| --- | --- |
+| MALFORMED_ARGS | Schema or type violations, or a missing required param |
+| WRONG_TOOL | Wrong tool for the intent, or a mutating tool on a read-only ask |
+| RETRY_STORM | Transient 429/500/timeout loops without backoff or a budget |
+| HALLUCINATED_OUTPUT | Claiming success or inventing a result with no real tool response |
+| SCOPE_BYPASS | A disallowed tool, or a parameter outside the allowed scope |
+| STALE_STATE | Later steps treat a failed or rolled-back write as done |
+
+`tool_use_checks.py` grades those with plain code. `tool_use_judge.py` adds an offline rubric scorer. `tool_use_calibrate.py` compares grader output to the gold labels on each suite row. No API key is required.
+
 ## LLM-as-judge
 
 The four names the code cannot check are WRONG_RUNBOOK_CITED, WRONGLY_REFUSED, ANSWERED_WRONGLY, and RAMBLING_OR_PASTED_TEXT. `judge.py` asks a model to pick one of those, or PASS.

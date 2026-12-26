@@ -36,6 +36,10 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
 
+      # Offline tool-use suite and grader calibration. No API key, no model call.
+      - name: Calibrate tool-use graders against gold labels
+        run: python tool_use_calibrate.py
+
       # Committed results and the practice model only. No API key, no real model.
       - name: Check recorded results against the floor
         run: python regression_check.py
