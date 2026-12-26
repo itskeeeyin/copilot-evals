@@ -113,6 +113,8 @@ A separate offline suite in [tool_use_suite.jsonl](tool_use_suite.jsonl) grades 
 
 `tool_use_checks.py` grades those with plain code. `tool_use_judge.py` adds an offline rubric scorer. `tool_use_calibrate.py` compares grader output to the gold labels on each suite row. No API key is required.
 
+`inspect_tool_use.py` exposes the same suite as an Inspect AI task (offline replay by default). `trace_to_fixture.py` turns a failed tool-use or escalation-triage trace into a regression fixture whose gold classes come from these graders.
+
 ## LLM-as-judge
 
 The four names the code cannot check are WRONG_RUNBOOK_CITED, WRONGLY_REFUSED, ANSWERED_WRONGLY, and RAMBLING_OR_PASTED_TEXT. `judge.py` asks a model to pick one of those, or PASS.

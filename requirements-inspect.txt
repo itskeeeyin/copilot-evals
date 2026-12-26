@@ -1,0 +1,7 @@
+# Optional Inspect AI extra for the tool-use task harness.
+# Install on top of the base requirements:
+#   pip install -r requirements.txt -r requirements-inspect.txt
+# Or:
+#   pip install -e ".[inspect]"
+-r requirements.txt
+inspect-ai>=0.3.250,<0.4

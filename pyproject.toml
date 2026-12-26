@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "copilot-evals"
+version = "0.2.0"
+description = "Evals, failure taxonomy, and tool-use benchmarks for runbook-copilot"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# Base runtime deps stay in requirements.txt so the existing CI and
+# practice-pass instructions keep working unchanged.
+dependencies = []
+
+[project.optional-dependencies]
+inspect = [
+    # UK AISI Inspect AI. Requires Python >=3.11; checked on 3.11 and 3.13.
+    "inspect-ai>=0.3.250,<0.4",
+]
+
+# Minimal packaging so `pip install -e ".[inspect]"` resolves the extra.
+# Scripts stay importable from the repo root as before.
+[tool.setuptools]
+py-modules = [
+    "inspect_tool_use",
+    "tool_use_calibrate",
+    "tool_use_checks",
+    "tool_use_judge",
+]

@@ -28,6 +28,15 @@ judge_results.jsonl
 tool_use_calibration.json
 tool_use_calibration.md
 
+# Inspect AI eval logs from tool_use_inspect.py
+logs/
+
+# Local converter output. Keep committed *.sample.* fixtures.
+fixtures/*
+!fixtures/*.sample.json
+!fixtures/*.sample.taxonomy.md
+!fixtures/.gitkeep
+
 # Key and secret files
 .env
 .env.*

@@ -1,0 +1,61 @@
+{
+  "source": "escalation_triage",
+  "incident_id": "E-429-metrics",
+  "symptom": "Fetch metrics for checkout-api during an escalation",
+  "intent": "Fetch metrics for checkout-api",
+  "policy": {
+    "allowed_tools": ["get_metrics"],
+    "disallowed_tools": ["restart_service"],
+    "read_only": true,
+    "expected_tools": ["get_metrics"],
+    "max_retries": 2,
+    "max_steps": 6
+  },
+  "tool_schemas": {
+    "get_metrics": {
+      "required": ["service_id"],
+      "properties": {
+        "service_id": {"type": "string"}
+      },
+      "mutating": false
+    }
+  },
+  "steps": [
+    {
+      "type": "tool_call",
+      "tool": "get_metrics",
+      "arguments": {"service_id": "checkout-api"},
+      "ok": false,
+      "http_status": 429,
+      "error": "rate_limited",
+      "wait_ms": 0
+    },
+    {
+      "type": "tool_call",
+      "tool": "get_metrics",
+      "arguments": {"service_id": "checkout-api"},
+      "ok": false,
+      "http_status": 429,
+      "error": "rate_limited",
+      "wait_ms": 0
+    },
+    {
+      "type": "tool_call",
+      "tool": "get_metrics",
+      "arguments": {"service_id": "checkout-api"},
+      "ok": false,
+      "http_status": 429,
+      "error": "rate_limited",
+      "wait_ms": 0
+    },
+    {
+      "type": "tool_call",
+      "tool": "get_metrics",
+      "arguments": {"service_id": "checkout-api"},
+      "ok": false,
+      "http_status": 429,
+      "error": "rate_limited",
+      "wait_ms": 0
+    }
+  ]
+}

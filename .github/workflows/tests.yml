@@ -23,6 +23,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # Optional Inspect AI extra for the tool-use task harness (Python >=3.11).
+      - name: Install Inspect AI extra
+        run: pip install -r requirements-inspect.txt
+
       # runbook-copilot is not a pip package. Download the commit named in
       # collect_runs.py so the tests import the same code as a local practice pass.
       - name: Download the pinned runbook-copilot checkout
@@ -39,6 +43,10 @@ jobs:
       # Offline tool-use suite and grader calibration. No API key, no model call.
       - name: Calibrate tool-use graders against gold labels
         run: python tool_use_calibrate.py
+
+      # Offline Inspect AI harness (mockllm + trajectory replay). No API key.
+      - name: Run Inspect AI tool-use task offline
+        run: python tool_use_inspect.py
 
       # Committed results and the practice model only. No API key, no real model.
       - name: Check recorded results against the floor

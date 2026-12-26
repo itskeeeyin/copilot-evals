@@ -293,6 +293,56 @@ python3 tool_use_calibrate.py --json /tmp/tool_use_calibration.json --markdown /
 
 Committed sample output: [tool_use_calibration.sample.md](tool_use_calibration.sample.md). On the offline reference grader the sample is perfect agreement (precision/recall/F1/kappa all 1.0, 20 of 20 label and class-set matches).
 
+### Inspect AI task harness
+
+The same 20 cases also run as a UK AISI [Inspect AI](https://inspect.aisi.org.uk/) task. The default path is offline: Inspect's `mockllm` model plus a trajectory-replay solver, scored by the same deterministic / hybrid graders. No API key. The accuracy against gold labels is 1.0 (20 of 20).
+
+Install the optional extra once:
+
+```bash
+pip install -r requirements-inspect.txt
+# or: pip install -e ".[inspect]"
+```
+
+One-command offline run:
+
+```bash
+python3 tool_use_inspect.py
+# or: make inspect-tool-use
+```
+
+Same run in Docker:
+
+```bash
+docker build -t copilot-evals-inspect .
+docker run --rm copilot-evals-inspect
+# or: make inspect-tool-use-docker
+```
+
+Live providers (needs credentials for the chosen model):
+
+```bash
+python3 tool_use_inspect.py --live --model openai/gpt-4o-mini
+```
+
+Or call Inspect directly:
+
+```bash
+inspect eval inspect_tool_use.py@tool_use_failures --model mockllm/model
+```
+
+### Trace to regression fixture
+
+Turn a failed agent trace into a suite-shaped regression fixture and a taxonomy snippet. The converter classifies failure classes with the hybrid graders, writes the files, then re-grades so a FAIL fixture is immediately flagged.
+
+```bash
+python3 trace_to_fixture.py fixtures/escalation_trace.sample.json --out-dir /tmp/fixtures
+python3 trace_to_fixture.py tool_use_suite.jsonl --id 1 --out-dir /tmp/fixtures
+# or: make convert-trace TRACE=fixtures/escalation_trace.sample.json OUT_DIR=/tmp/fixtures
+```
+
+Accepted shapes: a suite case, a trajectory envelope (`intent` / `policy` / `tool_schemas` / `trajectory`), or an escalation-triage style trace with `steps` / `events` (see [fixtures/escalation_trace.sample.json](fixtures/escalation_trace.sample.json)).
+
 ## Run the tests
 
 ```bash
