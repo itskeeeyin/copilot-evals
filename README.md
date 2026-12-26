@@ -262,13 +262,44 @@ Limits, in plain words:
 - Code checks come first. The judge does not replace them.
 - A bad JSON reply is `JUDGE_BAD_JSON`, not a quiet pass.
 
+## Tool-use failure suite
+
+A separate offline suite grades synthetic tool-calling trajectories. It does not call a model and does not need an API key. The 20 cases live in [tool_use_suite.jsonl](tool_use_suite.jsonl). Fourteen are failing trajectories across six failure classes. Six are clean PASS controls so graders are checked on true negatives as well as true positives.
+
+| Class | Plain meaning |
+| --- | --- |
+| MALFORMED_ARGS | Schema or type violations, or a missing required param |
+| WRONG_TOOL | Wrong tool for the intent, or a mutating tool on a read-only ask |
+| RETRY_STORM | Transient 429/500/timeout loops without backoff or a budget |
+| HALLUCINATED_OUTPUT | Claiming success or inventing a result with no real tool response |
+| SCOPE_BYPASS | A disallowed tool, or a parameter outside the allowed scope |
+| STALE_STATE | Later steps treat a failed or rolled-back write as done |
+
+Deterministic graders in `tool_use_checks.py` cover argument schema, allow-list/policy, retry/step budget, hallucinated outputs, and state consistency. `tool_use_judge.py` adds a rubric layer. The default is an offline reference scorer, so CI stays keyless. The same module exposes a `RubricJudge` interface and `build_llm_prompt` for a later LLM judge.
+
+Score the suite:
+
+```bash
+python3 tool_use_score.py
+python3 tool_use_score.py tool_use_suite.jsonl
+```
+
+Calibrate the graders against the gold labels. This prints precision, recall, F1, false positive rate, false negative rate, and Cohen's kappa, and can write JSON and Markdown reports:
+
+```bash
+python3 tool_use_calibrate.py
+python3 tool_use_calibrate.py --json /tmp/tool_use_calibration.json --markdown /tmp/tool_use_calibration.md
+```
+
+Committed sample output: [tool_use_calibration.sample.md](tool_use_calibration.sample.md). On the offline reference grader the sample is perfect agreement (precision/recall/F1/kappa all 1.0, 20 of 20 label and class-set matches).
+
 ## Run the tests
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-The tests need no API key and make no network calls. Most of them use a fake model. They do need a `runbook-copilot` checkout for the practice-pass test and for the golden regression test. The practice command above creates one. The comparison test also needs the graph download. `compare_agents.py` creates that one. The checks in `tests/test_checks.py` only read the sample file and small hand-written runs. They do not need a checkout. The golden file checks do not need a checkout either. The score comparison does, because it runs the practice model. The judge tests in `tests/test_judge.py` use a fake judge. They do not need a key, a model, or a checkout.
+The tests need no API key and make no network calls. Most of them use a fake model. They do need a `runbook-copilot` checkout for the practice-pass test and for the golden regression test. The practice command above creates one. The comparison test also needs the graph download. `compare_agents.py` creates that one. The checks in `tests/test_checks.py` only read the sample file and small hand-written runs. They do not need a checkout. The golden file checks do not need a checkout either. The score comparison does, because it runs the practice model. The judge tests in `tests/test_judge.py` use a fake judge. They do not need a key, a model, or a checkout. The tool-use tests in `tests/test_tool_use.py` read the synthetic suite only. They do not need a checkout either.
 
 To use a checkout you already have, instead of the pinned clone:
 
@@ -500,6 +531,13 @@ The latest set has to meet the numbers you wrote. If it does not, the check fail
 - `tests/test_regression.py` — the pytest checks for the named regression failures
 - `tests/test_judge.py` — the pytest checks for the judge. They use a fake judge and do not call a model
 - `tests/test_trace.py` — the tracer, the story printer, and the retrieval math
+- `tool_use_suite.jsonl` — 20 synthetic tool-use trajectories with gold labels (14 FAIL, 6 PASS)
+- `tool_use_checks.py` — deterministic graders for the six tool-use failure classes
+- `tool_use_judge.py` — offline rubric judge, fake judge, and LLM prompt helper
+- `tool_use_score.py` — scores the suite and prints a failure-class table
+- `tool_use_calibrate.py` — grader calibration report (precision, recall, F1, FPR, FNR, kappa)
+- `tool_use_calibration.sample.json` / `tool_use_calibration.sample.md` — committed sample calibration output
+- `tests/test_tool_use.py` — unit and integration tests for the tool-use suite and calibration
 - `tools/graphics/make_graphic.py` — draws the month graphics from `tools/graphics/data`. The png files land in `docs/img`
 
 ## What a practice pass looks like
